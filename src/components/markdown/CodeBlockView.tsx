@@ -57,6 +57,7 @@ export function CodeBlockView({
                     Code block copied to clipboard
                   </span>
                 </div>,
+                { dedupeKey: 'copy-code' },
               )
             }}
             aria-label="Copy code to clipboard"

@@ -4,12 +4,14 @@ import * as React from 'react'
 import * as Toast from '@radix-ui/react-toast'
 
 type ToastOptions = {
+  dedupeKey?: string
   durationMs?: number
 }
 
 type ToastItem = {
   id: string
   content: React.ReactNode
+  dedupeKey?: string
   durationMs: number
 }
 
@@ -37,8 +39,18 @@ export function ToastProvider({
   const notify = React.useCallback(
     (content: React.ReactNode, options?: ToastOptions) => {
       const id = Math.random().toString(36).slice(2)
+      const dedupeKey = options?.dedupeKey
       const durationMs = options?.durationMs ?? 2500
-      setToasts((prev) => [...prev, { id, content, durationMs }])
+      setToasts((prev) => {
+        const nextToast: ToastItem = {
+          id,
+          content,
+          durationMs,
+          ...(dedupeKey ? { dedupeKey } : {}),
+        }
+        if (!dedupeKey) return [...prev, nextToast]
+        return [...prev.filter((t) => t.dedupeKey !== dedupeKey), nextToast]
+      })
       return id
     },
     [],
